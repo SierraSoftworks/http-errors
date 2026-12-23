@@ -57,7 +57,10 @@ jobs:
             RUSTFLAGS: -Cinstrument-coverage
           
       - name: grcov
-        run: grcov . --binary-path target/debug/deps/ -s . -t lcov --ignore-not-existing --ignore '../**' --ignore '/*' --ignore 'C:/' -o ./lcov.info
+        # Point grcov at target/debug/ rather than target/debug/deps/: Rust 1.100
+        # moved test binaries to target/debug/build/<pkg>/<hash>/out/, and grcov
+        # searches the directory recursively so this covers both layouts.
+        run: grcov . --binary-path target/debug/ -s . -t lcov --ignore-not-existing --ignore '../**' --ignore '/*' --ignore 'C:/' -o ./lcov.info
       
       - name: codecov upload
         uses: codecov/codecov-action@v7.1.1
@@ -93,17 +96,6 @@ jobs:
             run_on: ubuntu-latest
             target: aarch64-unknown-linux-gnu
             cross: true
-
-          # Apple MacOS builds
-          - arch: amd64
-            run_on: macos-latest
-            os: darwin
-            target: x86_64-apple-darwin
-
-          - arch: arm64
-            run_on: macos-latest
-            os: darwin
-            target: aarch64-apple-darwin
 
     steps:
       - name: Get Rust Stable
